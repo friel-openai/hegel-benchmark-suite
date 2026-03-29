@@ -1,0 +1,9 @@
+[package]
+name = "hegel-rust-remote"
+version = "0.1.0"
+edition = "2024"
+
+[workspace]
+
+[dependencies]
+hegeltest = { path = "/home/dev-user/code/hegel-rust" }

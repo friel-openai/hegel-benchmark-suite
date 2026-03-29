@@ -13,17 +13,26 @@ fn bench_command(criterion: &mut Criterion) {
         (
             "hegel-classic",
             root.join("hegel-classic/target/release/hegel-classic"),
+            None,
         ),
         (
             "hegel-rust-linked",
             root.join("hegel-rust-linked/target/release/hegel-rust-linked"),
+            None,
         ),
-        ("proptest", root.join("target/release/proptest-suite")),
-        ("quickcheck", root.join("target/release/quickcheck-suite")),
+        ("proptest", root.join("target/release/proptest-suite"), None),
+        ("quickcheck", root.join("target/release/quickcheck-suite"), None),
     ];
 
-    if let Ok(path) = std::env::var("HEGEL_RUST_REMOTE_BENCH_BIN") {
-        bins.insert(1, ("hegel-rust-remote", PathBuf::from(path)));
+    if let Ok(server_bin) = std::env::var("HEGEL_RUST_REMOTE_SERVER_BIN") {
+        bins.insert(
+            1,
+            (
+                "hegel-rust-remote",
+                root.join("hegel-rust-remote/target/release/hegel-rust-remote"),
+                Some(server_bin),
+            ),
+        );
     }
 
     for workload in [
@@ -33,17 +42,17 @@ fn bench_command(criterion: &mut Criterion) {
         "shrink-fail",
         "large-enum",
     ] {
-        for (name, binary) in &bins {
+        for (name, binary, server_bin) in &bins {
             let benchmark_id = format!("{name}/{workload}");
             group.bench_function(benchmark_id, |bencher| {
                 bencher.iter(|| {
-                    let output = Command::new(binary)
-                        .arg(workload)
-                        .arg("10")
-                        .output()
-                        .unwrap_or_else(|error| {
-                            panic!("failed to run {}: {}", binary.display(), error)
-                        });
+                    let mut command = Command::new(binary);
+                    if let Some(server_bin) = server_bin {
+                        command.env("HEGEL_RUST_REMOTE_SERVER_BIN", server_bin);
+                    }
+                    let output = command.arg(workload).arg("10").output().unwrap_or_else(|error| {
+                        panic!("failed to run {}: {}", binary.display(), error)
+                    });
                     assert!(
                         output.status.success(),
                         "command failed: {}\nstdout:\n{}\nstderr:\n{}",
