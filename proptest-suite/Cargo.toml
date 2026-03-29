@@ -1,0 +1,7 @@
+[package]
+name = "proptest-suite"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+proptest = "1.6"

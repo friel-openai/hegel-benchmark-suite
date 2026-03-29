@@ -1,0 +1,19 @@
+[package]
+name = "hegel-benchmark-suite"
+version = "0.1.0"
+edition = "2024"
+
+[workspace]
+members = [
+    ".",
+    "proptest-suite",
+    "quickcheck-suite",
+]
+resolver = "2"
+
+[dev-dependencies]
+criterion = "0.5"
+
+[[bench]]
+name = "compare"
+harness = false
